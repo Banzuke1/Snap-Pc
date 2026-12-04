@@ -156,6 +156,7 @@ public class ShortcutsFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
+        menu.add(0, 2, 1, "Add game").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         
         MenuItem item = menu.add(0, 1, 0, isGridView ? "List View" : "Grid View");
         item.setIcon(isGridView ? android.R.drawable.ic_menu_agenda : android.R.drawable.ic_menu_gallery);
@@ -164,6 +165,7 @@ public class ShortcutsFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == 2) { gameFolderLauncher.launch(null); return true; }
         if (item.getItemId() == 1) {
             isGridView = !isGridView;
             preferences.edit().putBoolean("shortcuts_grid_view", isGridView).apply();
@@ -305,6 +307,7 @@ public class ShortcutsFragment extends Fragment {
         if (recyclerView.getAdapter() != null) recyclerView.setAdapter(recyclerView.getAdapter());
     }
 
+    private final androidx.activity.result.ActivityResultLauncher<android.net.Uri> gameFolderLauncher = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(), uri -> { if (uri == null) return; android.widget.Toast.makeText(requireContext(), com.winlator.cmod.container.GameAdder.add(requireContext(), uri), android.widget.Toast.LENGTH_LONG).show(); loadShortcutsList(); });
     public void loadShortcutsList() {
         ArrayList<Shortcut> shortcuts = manager.loadShortcuts();
         if (shortcuts != null) {
